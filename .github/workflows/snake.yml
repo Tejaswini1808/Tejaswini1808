@@ -1,36 +1,53 @@
+
 name: Generate Snake Animation
 
 on:
-  schedule: # execute every 12 hours
-    - cron: "0 */12 * * *"
+  schedule:
+    - cron: "17 */6 * * *"
   workflow_dispatch:
   push:
     branches:
-    - main
+      - main
 
 jobs:
   build:
     name: Generate Snake
     runs-on: ubuntu-latest
+
     permissions:
       contents: write
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v3
-
-      # Snake Animation
-      - uses: Platane/snk/svg-only@v3
-        id: snake-gif
+        uses: actions/checkout@v4
         with:
-          github_user_name: ${{ github.repository_owner }}
+          ref: main
+
+      # Generate Snake Animation
+      - name: Generate Snake
+        uses: Platane/snk/svg-only@v3
+        with:
+          github_user_name: Tejaswini1808
           outputs: |
             dist/github-contribution-grid-snake.svg
             dist/github-contribution-grid-snake-dark.svg?palette=github-dark
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          
-      # Push the content of dist to the output branch
+
+      # Create contribution commit on main
+      - name: Update contribution activity
+        run: |
+          git config user.name "Tejaswini Mamidipaka"
+          git config user.email "mamidipakatejaswini@gmail.com"
+
+          mkdir -p .github
+          date -u +"%Y-%m-%dT%H:%M:%SZ" > .github/snake-last-updated.txt
+
+          git add .github/snake-last-updated.txt
+          git commit -m "chore: refresh snake animation activity"
+          git push origin HEAD:main
+
+      # Deploy Snake SVGs to output branch
       - name: Push to output branch
         uses: crazy-max/ghaction-github-pages@v3.1.0
         with:
